@@ -34,6 +34,13 @@
       "query": null,
       "enabled": true,
       "collections": true
+    },
+    {
+      "handle": "@ArtisOpus",
+      "label": "Artis Opus",
+      "query": null,
+      "enabled": true,
+      "collections": true
     }
   ]
 }
