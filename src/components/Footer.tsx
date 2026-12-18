@@ -22,7 +22,7 @@ export default function Footer() {
   const latestVideo = videosNewestFirst[0];
 
   return (
-    <footer className="border-t border-ink-800 bg-ink-900/40">
+    <footer className="border-ink-800 bg-ink-900/40 border-t">
       <div className="mx-auto w-full max-w-[1600px] px-4 pt-10 pb-24 sm:px-6 lg:px-8 lg:pb-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
@@ -43,7 +43,7 @@ export default function Footer() {
               href="https://github.com/Rassell/warhammer-minus"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg text-sm font-medium text-mist-400 transition-colors hover:text-gold-300"
+              className="hover:text-gold-300 mt-4 inline-flex items-center gap-2 rounded-lg text-sm font-medium text-mist-400 transition-colors"
             >
               <Code2 className="h-4 w-4" aria-hidden="true" />
               Ver el proyecto en GitHub
@@ -87,7 +87,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-ink-800 pt-6 text-xs text-mist-600 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-ink-800 mt-8 flex flex-col gap-2 border-t pt-6 text-xs text-mist-600 sm:flex-row sm:items-center sm:justify-between">
           <p>
             Herramienta no oficial hecha por y para la comunidad. No está
             afiliada a Games Workshop ni a YouTube.

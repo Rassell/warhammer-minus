@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { SearchX, X } from "lucide-react";
 
+import ActiveFilters from "~/components/ActiveFilters";
 import AuthorCard from "~/components/AuthorCard";
 import CategoryCard from "~/components/CategoryCard";
 import CategoryFilter from "~/components/CategoryFilter";
@@ -10,7 +11,9 @@ import EmptyState from "~/components/EmptyState";
 import FeaturedVideo from "~/components/FeaturedVideo";
 import SectionHeader from "~/components/SectionHeader";
 import VideoGrid from "~/components/VideoGrid";
+import VideoRow from "~/components/VideoRow";
 import { useFilters } from "~/hooks/useFilters";
+import { useLibrary } from "~/hooks/useLibrary";
 import {
   authors,
   categories,
@@ -21,17 +24,23 @@ import {
   getRecentVideos,
   totalCatalogDurationSeconds,
   videos,
+  videosById,
 } from "~/lib/catalog";
 import { matchesVideoFilters, sortVideos } from "~/lib/filters";
-import { formatCount, formatTotalDuration } from "~/lib/format";
+import {
+  formatCount,
+  formatTotalDuration,
+  parseIsoDuration,
+} from "~/lib/format";
+import { canonicalUrl } from "~/lib/seo";
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-ink-800 bg-ink-900/40 px-4 py-3">
+    <div className="border-ink-800 bg-ink-900/40 rounded-xl border px-4 py-3">
       <dt className="text-[11px] font-semibold tracking-widest text-mist-600 uppercase">
         {label}
       </dt>
-      <dd className="mt-1 text-lg font-semibold tabular-nums text-mist-100">
+      <dd className="mt-1 text-lg font-semibold text-mist-100 tabular-nums">
         {value}
       </dd>
     </div>
@@ -43,14 +52,17 @@ export default function Home() {
     selectedTags,
     selectedChannels,
     selectedCategories,
+    durationBucket,
     sort,
     clearFilters,
   } = useFilters();
+  const { history, progress, watched, watchLater } = useLibrary();
 
   const isFiltering =
     selectedTags.length > 0 ||
     selectedChannels.length > 0 ||
-    selectedCategories.length > 0;
+    selectedCategories.length > 0 ||
+    durationBucket !== null;
 
   const featured = getFeaturedVideo();
   const recent = useMemo(() => getRecentVideos(12), []);
@@ -69,17 +81,54 @@ export default function Home() {
           selectedTags,
           selectedChannels,
           selectedCategories,
-        }),
+          durationBucket,
+        })
       ),
-      sort,
+      sort
     );
   }, [
     isFiltering,
     selectedTags,
     selectedChannels,
     selectedCategories,
+    durationBucket,
     sort,
   ]);
+
+  const continueWatching = useMemo(() => {
+    return history
+      .map((videoId) => {
+        const video = videosById.get(videoId);
+        const entry = progress[videoId];
+        if (video === undefined || entry === undefined) {
+          return undefined;
+        }
+        if (watched.includes(videoId)) {
+          return undefined;
+        }
+        const total = parseIsoDuration(video.duration);
+        if (entry.seconds < 10 || (total > 0 && entry.seconds >= total * 0.9)) {
+          return undefined;
+        }
+        return { video, seconds: entry.seconds };
+      })
+      .filter(
+        (entry): entry is { video: (typeof videos)[number]; seconds: number } =>
+          entry !== undefined
+      )
+      .slice(0, 4);
+  }, [history, progress, watched]);
+
+  const watchLaterVideos = useMemo(
+    () =>
+      watchLater
+        .map((videoId) => videosById.get(videoId))
+        .filter(
+          (video): video is (typeof videos)[number] => video !== undefined
+        )
+        .slice(0, 4),
+    [watchLater]
+  );
 
   return (
     <>
@@ -98,6 +147,9 @@ export default function Home() {
           content="Descubre tutoriales de pintura de Warhammer organizados por autor, colección y categoría."
         />
         <meta property="og:type" content="website" />
+        <link rel="canonical" href={canonicalUrl("/")} />
+        <meta property="og:url" content={canonicalUrl("/")} />
+        <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <div className="space-y-10">
@@ -133,11 +185,15 @@ export default function Home() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1.5 rounded-full border border-ink-600 px-3 py-1.5 text-sm text-mist-300 transition-colors hover:border-gold-500/60 hover:text-gold-300"
+                className="border-ink-600 hover:border-gold-500/60 hover:text-gold-300 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm text-mist-300 transition-colors"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
                 Limpiar filtros
               </button>
+            </div>
+
+            <div className="mb-4">
+              <ActiveFilters />
             </div>
 
             {filtered.length > 0 ? (
@@ -151,7 +207,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-gold-400"
+                    className="bg-gold-500 text-ink-950 hover:bg-gold-400 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
                   >
                     Limpiar filtros
                   </button>
@@ -161,6 +217,39 @@ export default function Home() {
           </section>
         ) : (
           <>
+            {continueWatching.length > 0 && (
+              <section aria-labelledby="continue-heading">
+                <SectionHeader
+                  id="continue-heading"
+                  title="Continuar viendo"
+                  subtitle="Retoma los tutoriales que dejaste a medias"
+                  to="/library?tab=history"
+                />
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {continueWatching.map(({ video, seconds }) => (
+                    <VideoRow
+                      key={video.videoId}
+                      video={video}
+                      progressSeconds={seconds}
+                      durationSeconds={parseIsoDuration(video.duration)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {watchLaterVideos.length > 0 && (
+              <section aria-labelledby="watch-later-heading">
+                <SectionHeader
+                  id="watch-later-heading"
+                  title="Ver más tarde"
+                  subtitle="Tus vídeos guardados en este dispositivo"
+                  to="/library?tab=later"
+                />
+                <VideoGrid videos={watchLaterVideos} />
+              </section>
+            )}
+
             <section aria-labelledby="recent-heading">
               <SectionHeader
                 id="recent-heading"

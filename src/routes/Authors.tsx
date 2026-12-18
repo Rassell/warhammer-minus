@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 
 import AuthorCard from "~/components/AuthorCard";
 import { authors, videos } from "~/lib/catalog";
+import { canonicalUrl } from "~/lib/seo";
 
 export default function Authors() {
   return (
@@ -18,19 +19,23 @@ export default function Authors() {
           content="Descubre los canales que publican los tutoriales de pintura del catálogo."
         />
         <meta property="og:type" content="website" />
+        <link rel="canonical" href={canonicalUrl("/authors")} />
+        <meta property="og:url" content={canonicalUrl("/authors")} />
+        <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <div className="space-y-8">
         <header>
-          <p className="text-[11px] font-semibold tracking-widest text-gold-400 uppercase">
+          <p className="text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
             Biblioteca
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-mist-100 sm:text-3xl">
             Autores
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mist-400">
-            Los autores son los canales de YouTube incluidos en el catálogo. Cada
-            uno reúne sus vídeos, sus colecciones y las temáticas que trata.
+            Los autores son los canales de YouTube incluidos en el catálogo.
+            Cada uno reúne sus vídeos, sus colecciones y las temáticas que
+            trata.
           </p>
         </header>
 

@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { SearchX, SlidersHorizontal } from "lucide-react";
 import { useSearchParams } from "react-router";
 
+import ActiveFilters from "~/components/ActiveFilters";
 import CategoryFilter from "~/components/CategoryFilter";
 import EmptyState from "~/components/EmptyState";
 import VideoFiltersPanel from "~/components/VideoFiltersPanel";
@@ -15,6 +16,7 @@ import {
   sortVideos,
   type VideoSort,
 } from "~/lib/filters";
+import { canonicalUrl } from "~/lib/seo";
 
 const PAGE_SIZE = 24;
 
@@ -26,6 +28,7 @@ export default function Videos() {
     selectedTags,
     selectedChannels,
     selectedCategories,
+    durationBucket,
     sort,
     setSort,
     clearFilters,
@@ -43,11 +46,19 @@ export default function Videos() {
             selectedTags,
             selectedChannels,
             selectedCategories,
-          }),
+            durationBucket,
+          })
         ),
-        sort,
+        sort
       ),
-    [searchTerm, selectedTags, selectedChannels, selectedCategories, sort],
+    [
+      searchTerm,
+      selectedTags,
+      selectedChannels,
+      selectedCategories,
+      durationBucket,
+      sort,
+    ]
   );
 
   // Reset the visible window whenever the filter set changes without an effect:
@@ -58,6 +69,7 @@ export default function Videos() {
     ...selectedTags,
     ...selectedChannels,
     ...selectedCategories,
+    durationBucket ?? "",
   ].join("|");
   const [page, setPage] = useState<{ key: string; count: number }>({
     key: filterKey,
@@ -87,18 +99,21 @@ export default function Videos() {
           content="Explora todos los tutoriales de pintura de Warhammer del catálogo."
         />
         <meta property="og:type" content="website" />
+        <link rel="canonical" href={canonicalUrl("/videos")} />
+        <meta property="og:url" content={canonicalUrl("/videos")} />
+        <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <div className="space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold tracking-widest text-gold-400 uppercase">
+            <p className="text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
               Biblioteca
             </p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-mist-100 sm:text-3xl">
               Vídeos
             </h1>
-            <p className="mt-1 text-sm text-mist-500">
+            <p className="mt-1 text-sm text-mist-500" aria-live="polite">
               {filtered.length} de {videos.length} vídeos
               {searchTerm !== "" && ` para «${searchTerm}»`}
             </p>
@@ -112,12 +127,12 @@ export default function Videos() {
               }}
               aria-expanded={showFilters}
               aria-controls="video-filters"
-              className="inline-flex items-center gap-2 rounded-full border border-ink-600 px-3.5 py-2 text-sm font-medium text-mist-300 transition-colors hover:border-gold-500/60 hover:text-gold-300"
+              className="border-ink-600 hover:border-gold-500/60 hover:text-gold-300 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium text-mist-300 transition-colors"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               Filtros
               {activeFilterCount > 0 && (
-                <span className="rounded-full bg-gold-500 px-1.5 text-[11px] font-semibold text-ink-950">
+                <span className="bg-gold-500 text-ink-950 rounded-full px-1.5 text-[11px] font-semibold">
                   {activeFilterCount}
                 </span>
               )}
@@ -131,7 +146,7 @@ export default function Videos() {
                   setSort(event.target.value as VideoSort);
                 }}
                 aria-label="Ordenar vídeos"
-                className="rounded-lg border border-ink-600 bg-ink-900 px-2.5 py-2 text-sm text-mist-200 transition-colors hover:border-ink-500 focus:border-gold-500/70 focus:outline-none"
+                className="border-ink-600 bg-ink-900 hover:border-ink-500 focus:border-gold-500/70 rounded-lg border px-2.5 py-2 text-sm text-mist-200 transition-colors focus:outline-none"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -144,6 +159,8 @@ export default function Videos() {
         </header>
 
         <CategoryFilter />
+
+        <ActiveFilters />
 
         {showFilters && (
           <div id="video-filters">
@@ -160,7 +177,7 @@ export default function Videos() {
                 <button
                   type="button"
                   onClick={loadMore}
-                  className="rounded-full border border-ink-600 px-5 py-2.5 text-sm font-medium text-mist-200 transition-colors hover:border-gold-500/60 hover:text-gold-300"
+                  className="border-ink-600 hover:border-gold-500/60 hover:text-gold-300 rounded-full border px-5 py-2.5 text-sm font-medium text-mist-200 transition-colors"
                 >
                   Cargar más vídeos
                 </button>
@@ -179,7 +196,7 @@ export default function Videos() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-gold-400"
+                className="bg-gold-500 text-ink-950 hover:bg-gold-400 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
               >
                 Limpiar filtros
               </button>

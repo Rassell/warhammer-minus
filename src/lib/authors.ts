@@ -11,7 +11,9 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-function countTags(videos: readonly IVideo[]): Array<{ tag: string; count: number }> {
+function countTags(
+  videos: readonly IVideo[]
+): Array<{ tag: string; count: number }> {
   const counts = new Map<string, number>();
 
   for (const video of videos) {
@@ -31,8 +33,7 @@ function latestDate(videos: readonly IVideo[]): string {
       return video.publishedAt;
     }
 
-    return new Date(video.publishedAt).getTime() >
-      new Date(latest).getTime()
+    return new Date(video.publishedAt).getTime() > new Date(latest).getTime()
       ? video.publishedAt
       : latest;
   }, "");
@@ -47,9 +48,12 @@ function latestDate(videos: readonly IVideo[]): string {
  */
 export function buildAuthors(
   videos: readonly IVideo[],
-  collections: readonly Collection[],
+  collections: readonly Collection[]
 ): Author[] {
-  const groups = new Map<string, { name: string; channelId?: string; videos: IVideo[] }>();
+  const groups = new Map<
+    string,
+    { name: string; channelId?: string; videos: IVideo[] }
+  >();
 
   for (const video of videos) {
     const name = video.channelTitle?.trim() ?? "";
@@ -74,8 +78,7 @@ export function buildAuthors(
     .map(([key, group]) => {
       const videosNewestFirst = [...group.videos].sort(
         (a, b) =>
-          new Date(b.publishedAt).getTime() -
-          new Date(a.publishedAt).getTime(),
+          new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
       );
 
       const baseId = slugify(group.name) || slugify(key) || "canal";
@@ -91,7 +94,7 @@ export function buildAuthors(
         (collection) =>
           (group.channelId !== undefined &&
             collection.channelId === group.channelId) ||
-          collection.channelTitle === group.name,
+          collection.channelTitle === group.name
       );
 
       const topTags = countTags(videosNewestFirst)
@@ -100,7 +103,7 @@ export function buildAuthors(
 
       const totalDurationSeconds = videosNewestFirst.reduce(
         (total, video) => total + parseIsoDuration(video.duration),
-        0,
+        0
       );
 
       const description =
@@ -120,13 +123,13 @@ export function buildAuthors(
         totalDurationSeconds,
         totalViewCount: videosNewestFirst.reduce(
           (total, video) => total + video.viewCount,
-          0,
+          0
         ),
         latestPublishedAt: latestDate(videosNewestFirst),
         topTags,
         videoIds: videosNewestFirst.map((video) => video.videoId),
         collectionIds: authorCollections.map(
-          (collection) => collection.playlistId,
+          (collection) => collection.playlistId
         ),
       } satisfies Author;
     })

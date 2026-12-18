@@ -24,7 +24,7 @@ export default function MobileNav() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-800 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="border-ink-800 bg-ink-950/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="grid grid-cols-5">
         {ITEMS.map((item) => {
@@ -38,7 +38,7 @@ export default function MobileNav() {
                 className={({ isActive }) =>
                   cn(
                     "flex flex-col items-center gap-1 py-2 text-[10px] font-medium transition-colors",
-                    isActive ? "text-gold-400" : "text-mist-500",
+                    isActive ? "text-gold-400" : "text-mist-500"
                   )
                 }
               >

@@ -20,8 +20,8 @@ function TagSuggestions() {
       {POPULAR_TAGS.map(({ tag }) => (
         <Link
           key={tag}
-          to={`/search?q=${encodeURIComponent(tag)}`}
-          className="rounded-full border border-ink-700 px-3 py-1.5 text-xs text-mist-400 transition-colors hover:border-gold-500/50 hover:text-gold-300"
+          to={`/tags/${encodeURIComponent(tag)}`}
+          className="border-ink-700 hover:border-gold-500/50 hover:text-gold-300 rounded-full border px-3 py-1.5 text-xs text-mist-400 transition-colors"
         >
           #{tag}
         </Link>
@@ -55,8 +55,8 @@ export default function Search() {
           <meta property="og:type" content="website" />
         </Helmet>
 
-        <div className="rounded-2xl border border-ink-800 bg-ink-900/40 p-6 sm:p-8">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-ink-800 text-gold-400">
+        <div className="border-ink-800 bg-ink-900/40 rounded-2xl border p-6 sm:p-8">
+          <span className="bg-ink-800 text-gold-400 grid h-12 w-12 place-items-center rounded-full">
             <SearchIcon className="h-5 w-5" aria-hidden="true" />
           </span>
 
@@ -65,8 +65,15 @@ export default function Search() {
           </h1>
           <p className="mt-1 max-w-xl text-sm leading-relaxed text-mist-400">
             Puedes buscar por título de vídeo, nombre de autor, etiqueta o
-            colección. Usa la barra superior o empieza por una de las etiquetas
-            más frecuentes.
+            colección. Usa la barra superior (atajo{" "}
+            <kbd className="border-ink-600 rounded border px-1 text-[11px]">
+              /
+            </kbd>{" "}
+            o{" "}
+            <kbd className="border-ink-600 rounded border px-1 text-[11px]">
+              ⌘K
+            </kbd>
+            ) o empieza por una de las etiquetas más frecuentes.
           </p>
 
           <div className="mt-6">
@@ -87,7 +94,7 @@ export default function Search() {
                 <Link
                   key={category.slug}
                   to={`/categories/${category.slug}`}
-                  className="rounded-full border border-ink-700 px-3 py-1.5 text-xs text-mist-400 transition-colors hover:border-gold-500/50 hover:text-gold-300"
+                  className="border-ink-700 hover:border-gold-500/50 hover:text-gold-300 rounded-full border px-3 py-1.5 text-xs text-mist-400 transition-colors"
                 >
                   {category.name}
                 </Link>
@@ -114,7 +121,7 @@ export default function Search() {
           action={
             <Link
               to="/videos"
-              className="rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-gold-400"
+              className="bg-gold-500 text-ink-950 hover:bg-gold-400 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
             >
               Explorar todos los vídeos
             </Link>
@@ -146,7 +153,7 @@ export default function Search() {
 
       <div className="space-y-10">
         <header>
-          <p className="text-[11px] font-semibold tracking-widest text-gold-400 uppercase">
+          <p className="text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
             Búsqueda
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-mist-100 sm:text-3xl">
@@ -182,7 +189,7 @@ export default function Search() {
               subtitle={pluralize(
                 results.collections.length,
                 "colección",
-                "colecciones",
+                "colecciones"
               )}
             />
             <CollectionGrid collections={results.collections} />

@@ -17,8 +17,8 @@ export default function BrandMark({ className }: BrandMarkProps) {
     <span
       aria-hidden="true"
       className={cn(
-        "grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gold-500 text-ink-950",
-        className,
+        "bg-gold-500 text-ink-950 grid h-8 w-8 shrink-0 place-items-center rounded-lg",
+        className
       )}
     >
       <Minus className="h-4 w-4" strokeWidth={3} />

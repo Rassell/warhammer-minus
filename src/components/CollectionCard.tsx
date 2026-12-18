@@ -13,11 +13,8 @@ export default function CollectionCard({ collection }: CollectionCardProps) {
   const totalDuration = getCollectionTotalDuration(collection);
 
   return (
-    <Link
-      to={`/collections/${collection.playlistId}`}
-      className="group block"
-    >
-      <div className="relative overflow-hidden rounded-xl bg-ink-800">
+    <Link to={`/collections/${collection.playlistId}`} className="group block">
+      <div className="bg-ink-800 relative overflow-hidden rounded-xl">
         <img
           src={collection.thumbnail}
           alt={collection.title}
@@ -37,7 +34,7 @@ export default function CollectionCard({ collection }: CollectionCardProps) {
         </div>
       </div>
 
-      <h3 className="mt-3 line-clamp-2 leading-snug font-medium text-mist-100 transition-colors group-hover:text-gold-300">
+      <h3 className="group-hover:text-gold-300 mt-3 line-clamp-2 leading-snug font-medium text-mist-100 transition-colors">
         {collection.title}
       </h3>
       <p className="mt-1 truncate text-xs text-mist-500">

@@ -3,5 +3,8 @@ node_modules
 .venv
 package-lock.json
 videos.json
+src/descriptions
+src/paints.json
 .github
 public
+be/.claude

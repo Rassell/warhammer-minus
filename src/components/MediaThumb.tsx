@@ -30,15 +30,18 @@ export default function MediaThumb({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl bg-ink-800",
-        className,
+        "bg-ink-800 relative overflow-hidden rounded-xl",
+        className
       )}
     >
       <img
         src={src}
         alt={video.title}
+        width={480}
+        height={270}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
+        fetchPriority={priority ? "high" : "auto"}
         onError={() => {
           setFailed(true);
         }}
@@ -46,7 +49,7 @@ export default function MediaThumb({
       />
 
       {duration !== "" && (
-        <span className="absolute right-1.5 bottom-1.5 rounded-md bg-black/85 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
+        <span className="absolute right-1.5 bottom-1.5 rounded-md bg-black/85 px-1.5 py-0.5 text-[11px] font-medium text-white tabular-nums">
           {duration}
         </span>
       )}

@@ -18,7 +18,7 @@ export default function CollectionHeader({
   const totalDuration = getCollectionTotalDuration(collection);
 
   return (
-    <header className="flex flex-col gap-5 rounded-2xl border border-ink-700/60 bg-ink-900 p-4 sm:p-6 md:flex-row md:items-center">
+    <header className="border-ink-700/60 bg-ink-900 flex flex-col gap-5 rounded-2xl border p-4 sm:p-6 md:flex-row md:items-center">
       <img
         src={collection.thumbnail}
         alt={collection.title}
@@ -26,7 +26,7 @@ export default function CollectionHeader({
       />
 
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold tracking-widest text-gold-400 uppercase">
+        <p className="text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
           Colección
         </p>
         <h1 className="mt-1 text-2xl leading-tight font-semibold tracking-tight text-mist-100 sm:text-3xl">
@@ -37,7 +37,7 @@ export default function CollectionHeader({
           {author !== undefined ? (
             <Link
               to={`/authors/${author.id}`}
-              className="font-medium text-mist-300 transition-colors hover:text-gold-300"
+              className="hover:text-gold-300 font-medium text-mist-300 transition-colors"
             >
               {collection.channelTitle}
             </Link>

@@ -199,7 +199,7 @@ export const CATEGORY_DEFINITIONS: readonly CategoryDefinition[] = [
 ];
 
 const TAGS_BY_SLUG = new Map(
-  CATEGORY_DEFINITIONS.map((category) => [category.slug, category.tags]),
+  CATEGORY_DEFINITIONS.map((category) => [category.slug, category.tags])
 );
 
 /** True when the video carries at least one tag of the given category. */
@@ -217,7 +217,7 @@ export function buildCategories(videos: readonly IVideo[]): Category[] {
   return CATEGORY_DEFINITIONS.map((definition) => ({
     ...definition,
     videoCount: videos.filter((video) =>
-      categoryMatchesVideo(video, definition.slug),
+      categoryMatchesVideo(video, definition.slug)
     ).length,
   }));
 }

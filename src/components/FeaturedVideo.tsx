@@ -28,7 +28,7 @@ export default function FeaturedVideo({ video }: FeaturedVideoProps) {
   return (
     <Link
       to={`/video/${video.videoId}`}
-      className="group block overflow-hidden rounded-2xl border border-ink-700/70 bg-ink-900"
+      className="group border-ink-700/70 bg-ink-900 block overflow-hidden rounded-2xl border"
     >
       <div className="relative">
         <div className="relative aspect-video sm:aspect-auto sm:h-[400px] xl:h-[460px]">
@@ -37,6 +37,9 @@ export default function FeaturedVideo({ video }: FeaturedVideoProps) {
             alt=""
             loading="eager"
             decoding="async"
+            fetchPriority="high"
+            width={1280}
+            height={720}
             onError={() => {
               setFailed(true);
             }}
@@ -45,12 +48,12 @@ export default function FeaturedVideo({ video }: FeaturedVideoProps) {
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 hidden bg-linear-to-r from-ink-950 via-ink-950/85 to-ink-950/15 sm:block"
+            className="from-ink-950 via-ink-950/85 to-ink-950/15 absolute inset-0 hidden bg-linear-to-r sm:block"
           />
         </div>
 
         <div className="flex flex-col gap-3 p-4 sm:absolute sm:inset-0 sm:max-w-xl sm:justify-center sm:p-8 xl:max-w-2xl xl:p-10">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-gold-500/40 bg-gold-500/10 px-3 py-1 text-xs font-medium text-gold-300">
+          <span className="border-gold-500/40 bg-gold-500/10 text-gold-300 inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             Destacado
           </span>
@@ -59,9 +62,14 @@ export default function FeaturedVideo({ video }: FeaturedVideoProps) {
             {video.title}
           </h2>
 
-          <p className="hidden max-w-xl text-sm leading-relaxed text-mist-400 sm:line-clamp-2">
-            {video.description}
-          </p>
+          {video.tags.length > 0 && (
+            <p className="hidden max-w-xl text-sm leading-relaxed text-mist-400 sm:line-clamp-2">
+              {video.tags
+                .slice(0, 6)
+                .map((tag) => `#${tag}`)
+                .join(" · ")}
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-mist-400">
             {video.channelTitle !== undefined && (
@@ -81,7 +89,7 @@ export default function FeaturedVideo({ video }: FeaturedVideoProps) {
             )}
           </div>
 
-          <span className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors group-hover:bg-gold-400">
+          <span className="bg-gold-500 text-ink-950 group-hover:bg-gold-400 mt-1 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors">
             <Play className="h-4 w-4 fill-current" aria-hidden="true" />
             Ver vídeo
           </span>

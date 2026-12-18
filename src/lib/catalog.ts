@@ -17,11 +17,11 @@ export const videos = videosData as IVideo[];
 export const collections = collectionsData as Collection[];
 
 export const videosById = new Map<string, IVideo>(
-  videos.map((video) => [video.videoId, video]),
+  videos.map((video) => [video.videoId, video])
 );
 
 export const collectionsById = new Map<string, Collection>(
-  collections.map((collection) => [collection.playlistId, collection]),
+  collections.map((collection) => [collection.playlistId, collection])
 );
 
 function timestamp(iso: string): number {
@@ -31,27 +31,27 @@ function timestamp(iso: string): number {
 
 /** Newest upload first; the base order for every "recent" section. */
 export const videosNewestFirst: IVideo[] = [...videos].sort(
-  (a, b) => timestamp(b.publishedAt) - timestamp(a.publishedAt),
+  (a, b) => timestamp(b.publishedAt) - timestamp(a.publishedAt)
 );
 
 /** Authors derived from the channel fields of the videos. */
 export const authors: Author[] = buildAuthors(videos, collections);
 
 export const authorsById = new Map<string, Author>(
-  authors.map((author) => [author.id, author]),
+  authors.map((author) => [author.id, author])
 );
 
 export const authorIdByChannelId = new Map<string, string>(
   authors
     .filter((author) => author.channelId !== undefined)
-    .map((author) => [author.channelId as string, author.id]),
+    .map((author) => [author.channelId as string, author.id])
 );
 
 /** Curated thematic taxonomy over the manual tags. */
 export const categories: Category[] = buildCategories(videos);
 
 export const categoriesBySlug = new Map<string, Category>(
-  categories.map((category) => [category.slug, category]),
+  categories.map((category) => [category.slug, category])
 );
 
 /** Tag facets for the filter panel, most used first. */
@@ -119,7 +119,7 @@ export function getCollectionLatestDate(collection: Collection): number {
 export function getCollectionTotalDuration(collection: Collection): number {
   return getCollectionVideos(collection).reduce(
     (total, video) => total + parseIsoDuration(video.duration),
-    0,
+    0
   );
 }
 
@@ -142,7 +142,7 @@ export function getVideoCollection(videoId: string): Collection | undefined {
 export function getCategoryVideos(category: Category): IVideo[] {
   const tags = new Set(category.tags);
   return videosNewestFirst.filter((video) =>
-    video.tags.some((tag) => tags.has(tag)),
+    video.tags.some((tag) => tags.has(tag))
   );
 }
 
@@ -155,7 +155,7 @@ export function getPopularVideos(limit: number): IVideo[] {
     .sort(
       (a, b) =>
         b.viewCount - a.viewCount ||
-        timestamp(b.publishedAt) - timestamp(a.publishedAt),
+        timestamp(b.publishedAt) - timestamp(a.publishedAt)
     )
     .slice(0, limit);
 }
@@ -201,7 +201,10 @@ export function getRelatedVideos(video: IVideo, limit = 8): IVideo[] {
         score += 3;
       }
     }
-    if (video.channelId !== undefined && candidate.channelId === video.channelId) {
+    if (
+      video.channelId !== undefined &&
+      candidate.channelId === video.channelId
+    ) {
       score += 2;
     }
 
@@ -213,7 +216,7 @@ export function getRelatedVideos(video: IVideo, limit = 8): IVideo[] {
   scored.sort(
     (a, b) =>
       b.score - a.score ||
-      timestamp(b.video.publishedAt) - timestamp(a.video.publishedAt),
+      timestamp(b.video.publishedAt) - timestamp(a.video.publishedAt)
   );
 
   const related = scored.slice(0, limit).map((entry) => entry.video);
@@ -241,5 +244,5 @@ export function getRelatedVideos(video: IVideo, limit = 8): IVideo[] {
 /** Total runtime of the whole catalog, shown in the home stats strip. */
 export const totalCatalogDurationSeconds = videos.reduce(
   (total, video) => total + parseIsoDuration(video.duration),
-  0,
+  0
 );

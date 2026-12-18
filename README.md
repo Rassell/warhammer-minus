@@ -1,6 +1,6 @@
 # Warhammer Minus
 
-A fan-made web app to browse and filter Warhammer painting tutorial videos from a curated set of Warhammer YouTube channels. Search by title, filter by channel or by tags like `#40k`, `#aos`, `#beginner`, `#skin`, and more.
+A fan-made web app to browse and filter Warhammer painting tutorial videos from a curated set of Warhammer YouTube channels. Search by title, filter by channel, tag, category or duration, explore collections, authors, paints and more.
 
 🔗 **Live:** [https://rassell.github.io/warhammer-minus/](https://rassell.github.io/warhammer-minus/)
 
@@ -11,59 +11,92 @@ A fan-made web app to browse and filter Warhammer painting tutorial videos from 
 - **Tailwind CSS 4** (styling)
 - **React Router 7** (routing)
 - **Lucide React** (icons)
+- **Vite PWA** (installable app, offline cache)
+- **Vitest + React Testing Library** (unit/smoke tests)
 - Deployed on **GitHub Pages**
 
 ## Features
 
 - Dark, content-first interface built around video thumbnails and a collapsible
-  sidebar (Inicio, Explorar, Vídeos, Autores, Colecciones, Categorías).
-- **Vídeos:** responsive grid, global category chips, tag/author facets, sorting
+  sidebar (Inicio, Explorar, Vídeos, Autores, Colecciones, Categorías, Etiquetas,
+  Pinturas, Mi biblioteca).
+- **URL-backed filtering:** tags, authors, categories, duration and sort live in
+  the query string (`/videos?tags=40k&tags=skin&duration=short&sort=popular`), so
+  every view is shareable, survives reloads and works with back/forward.
+- **Vídeos:** responsive grid, active filter chips, duration buckets
+  ("Hasta 10 min", "10–30 min", "Más de 30 min"), author/tag facets, sorting
   (recent, popular, longest, oldest) and "load more".
-- **Reproducción:** YouTube player, author, publication date, expandable
-  description, tags, parent collection and related videos.
+- **Búsqueda:** instant suggestions in the header (`/` or `Ctrl/⌘+K`), grouped
+  results for authors, collections and videos, accent-insensitive multi-word
+  matching.
+- **Reproducción:** privacy-friendly YouTube player with resume-from-position,
+  playback progress, automatic next video in a collection, expandable
+  description (loaded lazily in shards), paint chips, tags and related videos.
 - **Autores:** derived from the channel fields of the videos; each author page
-  has a **Vídeos** and a **Colecciones** tab (`?tab=colecciones`) grouping its
-  content.
+  has a **Vídeos** and a **Colecciones** tab (`?tab=colecciones`).
 - **Colecciones:** playlist-style ordered video lists with cover, author, video
-  count and total duration.
+  count, total duration and watched/progress indicators.
 - **Categorías:** curated groups over the manual tags (no new taxonomy values).
-- **Búsqueda:** `/search?q=` returns grouped results for authors, collections and
-  videos.
+- **Etiquetas:** full tag index (`/tags`) and per-tag pages (`/tags/:tag`).
+- **Pinturas:** paints extracted from video descriptions (`/paints` and
+  `/paints/:slug`), with brand/range metadata and paint chips on video pages.
+- **Mi biblioteca (local only):** watch later, watched videos, history and
+  "Continuar viendo" stored in `localStorage`; no accounts or server.
+- **PWA:** installable, service worker caches the app shell, thumbnails and
+  fonts for offline use.
+- **SEO:** generated sitemap, per-route pre-rendered `<head>` (title,
+  description, canonical, Open Graph, JSON-LD `VideoObject`).
 - No likes, comments, subscriptions, accounts or social sharing.
 
 ## Routes
 
-| Route | View |
-| --- | --- |
-| `/` | Home / discovery feed |
-| `/explore` | Explore |
-| `/videos` | Full catalog with filters and sorting |
-| `/video/:videoId` | Player, metadata and related videos |
-| `/authors` | Author directory |
-| `/authors/:authorId` | Author profile with Vídeos / Colecciones tabs |
-| `/collections` | Collections index |
-| `/collections/:playlistId` | Ordered playlist-style video list |
-| `/categories` | Category taxonomy |
-| `/categories/:slug` | Videos in a category |
-| `/search?q=` | Grouped search results |
+| Route                      | View                                                  |
+| -------------------------- | ----------------------------------------------------- |
+| `/`                        | Home / discovery feed                                 |
+| `/explore`                 | Explore (also applies active filters)                 |
+| `/videos`                  | Full catalog with URL filters and sorting             |
+| `/video/:videoId`          | Player, metadata, paints and related videos           |
+| `/authors`                 | Author directory                                      |
+| `/authors/:authorId`       | Author profile with Vídeos / Colecciones tabs         |
+| `/collections`             | Collections index                                     |
+| `/collections/:playlistId` | Ordered playlist-style video list                     |
+| `/categories`              | Category taxonomy                                     |
+| `/categories/:slug`        | Videos in a category                                  |
+| `/tags`                    | Tag index                                             |
+| `/tags/:tag`               | Videos with a tag                                     |
+| `/paints`                  | Paint index with brand filter                         |
+| `/paints/:slug`            | Videos that mention a paint                           |
+| `/library?tab=`            | Local watch later, history and watched videos         |
+| `/search?q=`               | Grouped search results (authors, collections, videos) |
+| `*`                        | 404                                                   |
 
 ## Getting Started
 
 ```bash
 # Install dependencies
-yarn install
+npm install
 
 # Start dev server
-yarn dev
+npm run dev
 
 # Build for production
-yarn build
+npm run build
 
 # Preview production build
-yarn preview
+npm run preview
 
 # Type check
-yarn typecheck
+npm run typecheck
+
+# Lint / format
+npm run lint
+npm run format:check
+
+# Tests
+npm run test
+
+# Full check (typecheck + lint + tests + build)
+npm run check
 ```
 
 ## Data Pipeline
@@ -74,7 +107,14 @@ which is bundled with the frontend.
 
 The same run also writes `src/collections.json` for the channels that opt into
 collections: their public YouTube playlists, exposed on the website as browsable
-collections (see [Collections](#collections)).
+collections (see [Collections](#collections)). Repeated videos inside a playlist
+are removed while preserving playlist order.
+
+Descriptions are large, so they are **not** stored inline in `src/videos.json`.
+The pipeline writes them into `src/descriptions/0.json` … `31.json` (sharded by
+`videoId`); the frontend loads only the needed shard on video pages. See
+[`be/split_descriptions.py`](be/split_descriptions.py) (also usable by hand with
+`npm run descriptions:split`).
 
 The script never invents tags. It only carries over the tags that are already in
 `src/videos.json` (matched by `videoId`), so re-running it never loses manual work.
@@ -84,6 +124,10 @@ left without tags.
 
 ```bash
 npm run videos:update              # from the repo root, no venv activation needed
+npm run paints:extract             # re-extract paints from descriptions
+npm run descriptions:split         # migrate inline descriptions if needed
+npm run videos:untagged            # tag coverage report + prioritised untagged list
+npm run videos:untagged -- --export 25 > /tmp/tagging-batch.json
 
 cd be
 source .venv/bin/activate
@@ -98,8 +142,19 @@ The source channels are configured in `be/channels.json`. Each entry accepts eit
 ```json
 {
   "channels": [
-    { "id": "UCwdh3MTrFq3sXlB4ct8B-Fg", "label": "Warhammer (official)", "query": "paint", "enabled": true },
-    { "handle": "@JOSEDAVINCI_", "label": "Jose Davinci", "query": null, "enabled": true, "collections": true }
+    {
+      "id": "UCwdh3MTrFq3sXlB4ct8B-Fg",
+      "label": "Warhammer (official)",
+      "query": "paint",
+      "enabled": true
+    },
+    {
+      "handle": "@JOSEDAVINCI_",
+      "label": "Jose Davinci",
+      "query": null,
+      "enabled": true,
+      "collections": true
+    }
   ]
 }
 ```
@@ -160,13 +215,27 @@ python update_videos.py --list-collections     # print the playlists that become
 python update_videos.py --channel @SomePainter # one-off override (repeatable)
 ```
 
+### Paints
+
+`be/extract_paints.py` scans descriptions for a curated vocabulary of Citadel and
+Warhammer paints (`be/paints_vocabulary.json`) plus structured "Paints used" /
+"Colors used" lists (which also capture AK Interactive, Two Thin Coats, Vallejo,
+etc.). It writes `src/paints.json` with paint metadata and a compact
+`videoId -> slugs` index. Re-run it after updating descriptions:
+
+```bash
+npm run paints:extract
+npm run validate:data
+```
+
 ### Tags
 
 Tags are assigned **manually**, with the help of a generic AI assistant — there is
 no tagging code and no API key for it.
 
 1. Copy the prompt from `be/TAGGING_PROMPT.md` into any AI chat
-2. Paste a batch of videos (`videoId`, `title`, `description`)
+2. Get a batch of untagged videos (with descriptions joined from the shards):
+   `npm run videos:untagged -- --export 25`
 3. Paste the returned JSON back into `src/videos.json`, replacing the `"tags": []`
    of the matching `videoId`
 4. Re-run `npm run videos:update` to keep those tags; the summary lists any video
@@ -179,13 +248,38 @@ are built from whatever tags the data contains.
 
 See [`be/TAGGING_PROMPT.md`](be/TAGGING_PROMPT.md) for the prompt and workflow.
 
+### Data validation & automation
+
+`npm run validate:data` checks every generated JSON file (required fields,
+duplicate IDs, dangling collection/paint references, 32 description shards,
+no inline descriptions). It runs automatically before `npm run build` and in CI.
+
+- `.github/workflows/ci.yml` runs validation, typecheck, lint, format check,
+  tests and build on every push/PR.
+- `.github/workflows/update-videos.yml` refreshes the catalog weekly (or on
+  demand) using the `YOUTUBE_API_KEY` repository secret, re-extracts paints and
+  opens a pull request with the new data for review/tagging.
+
 ## Build & Deploy
 
 ```bash
-yarn build
+npm run build
 ```
 
-The production build outputs to `dist/`. Deployment to GitHub Pages is automated via GitHub Actions on push to `main`.
+The build runs data validation, regenerates `public/sitemap.xml`, builds with
+Vite, pre-renders route-specific `<head>` metadata for SEO/link previews and
+copies `index.html` to `404.html` for GitHub Pages. The production build outputs
+to `dist/`. Deployment to GitHub Pages is automated via GitHub Actions on push
+to `main`.
+
+## Testing
+
+`npm run test` runs the Vitest suite (jsdom + React Testing Library):
+
+- unit tests for formatting, URL filter parsing/matching, search normalization,
+  authors/categories derivation, description shard loading and paint indexing
+- hook tests for the URL-backed filters and the local library persistence
+- route smoke tests for Home, Videos, Tags, Library and VideoMetadata
 
 ## License
 

@@ -13,6 +13,7 @@ import {
   getAuthorCollections,
   getAuthorVideos,
 } from "~/lib/catalog";
+import { canonicalUrl } from "~/lib/seo";
 
 const TABS = ["videos", "colecciones"] as const;
 type AuthorTab = (typeof TABS)[number];
@@ -39,7 +40,7 @@ export default function AuthorDetail() {
         action={
           <Link
             to="/authors"
-            className="rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-gold-400"
+            className="bg-gold-500 text-ink-950 hover:bg-gold-400 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
           >
             Ver todos los autores
           </Link>
@@ -70,9 +71,18 @@ export default function AuthorDetail() {
       <Helmet>
         <title>{`${author.name} - Warhammer Minus`}</title>
         <meta name="description" content={author.description} />
-        <meta property="og:title" content={`${author.name} - Warhammer Minus`} />
+        <meta
+          property="og:title"
+          content={`${author.name} - Warhammer Minus`}
+        />
         <meta property="og:description" content={author.description} />
         <meta property="og:type" content="profile" />
+        <link rel="canonical" href={canonicalUrl(`/authors/${author.id}`)} />
+        <meta
+          property="og:url"
+          content={canonicalUrl(`/authors/${author.id}`)}
+        />
+        <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <Breadcrumbs
@@ -131,7 +141,7 @@ export default function AuthorDetail() {
                 onClick={() => {
                   selectTab("videos");
                 }}
-                className="rounded-full border border-ink-600 px-4 py-2 text-sm font-medium text-mist-300 transition-colors hover:border-gold-500/60 hover:text-gold-300"
+                className="border-ink-600 hover:border-gold-500/60 hover:text-gold-300 rounded-full border px-4 py-2 text-sm font-medium text-mist-300 transition-colors"
               >
                 Ver sus vídeos
               </button>

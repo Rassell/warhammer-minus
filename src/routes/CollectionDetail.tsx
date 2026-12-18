@@ -16,6 +16,7 @@ import {
   getAuthorCollections,
   getCollectionVideos,
 } from "~/lib/catalog";
+import { canonicalUrl } from "~/lib/seo";
 
 export default function CollectionDetail() {
   const { playlistId } = useParams<{ playlistId: string }>();
@@ -31,7 +32,7 @@ export default function CollectionDetail() {
         action={
           <Link
             to="/collections"
-            className="rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-gold-400"
+            className="bg-gold-500 text-ink-950 hover:bg-gold-400 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
           >
             Ver todas las colecciones
           </Link>
@@ -47,7 +48,7 @@ export default function CollectionDetail() {
   const otherCollections =
     author !== undefined
       ? getAuthorCollections(author).filter(
-          (entry) => entry.playlistId !== collection.playlistId,
+          (entry) => entry.playlistId !== collection.playlistId
         )
       : [];
 
@@ -65,6 +66,15 @@ export default function CollectionDetail() {
         <meta property="og:description" content={description} />
         <meta property="og:image" content={collection.thumbnail} />
         <meta property="og:type" content="website" />
+        <link
+          rel="canonical"
+          href={canonicalUrl(`/collections/${collection.playlistId}`)}
+        />
+        <meta
+          property="og:url"
+          content={canonicalUrl(`/collections/${collection.playlistId}`)}
+        />
+        <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <Breadcrumbs
@@ -110,10 +120,7 @@ export default function CollectionDetail() {
 
               <div className="space-y-5">
                 {otherCollections.slice(0, 3).map((entry) => (
-                  <CollectionCard
-                    key={entry.playlistId}
-                    collection={entry}
-                  />
+                  <CollectionCard key={entry.playlistId} collection={entry} />
                 ))}
               </div>
             </section>

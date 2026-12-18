@@ -1,10 +1,5 @@
 {
-  "global": [
-    "Trailer",
-    "Coming Soon",
-    "^What is ",
-    "#shorts?\\b"
-  ],
+  "global": ["Trailer", "Coming Soon", "^What is ", "#shorts?\\b"],
   "short_video_max_seconds": 60,
   "collection_exclude": [],
   "collection_channels": {},

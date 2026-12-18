@@ -1,6 +1,7 @@
 import type { Author, Collection, IVideo } from "~/types";
 
 import { authors, collections, videos } from "./catalog";
+import { normalizeText, tokenize } from "./text";
 
 export interface SearchResults {
   query: string;
@@ -10,20 +11,16 @@ export interface SearchResults {
   total: number;
 }
 
-/** Accent-insensitive, case-insensitive normalisation for matching. */
-function normalize(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
+function scoreVideo(video: IVideo, needle: string, tokens: string[]): number {
+  const title = normalizeText(video.title);
+  const channel = normalizeText(video.channelTitle ?? "");
+  const tags = video.tags.map(normalizeText);
+  const haystack = `${title} ${channel} ${tags.join(" ")}`;
 
-function scoreVideo(video: IVideo, needle: string): number {
-  const title = normalize(video.title);
-  const channel = normalize(video.channelTitle ?? "");
-  const tags = video.tags.map(normalize);
-  const description = normalize(video.description);
+  // Every token must appear somewhere; the needle boosts exact phrase matches.
+  if (!tokens.every((token) => haystack.includes(token))) {
+    return 0;
+  }
 
   let score = 0;
 
@@ -43,16 +40,23 @@ function scoreVideo(video: IVideo, needle: string): number {
     score += 2;
   }
 
-  if (description.includes(needle)) {
-    score += 1;
+  for (const token of tokens) {
+    if (title.includes(token) || tags.some((tag) => tag.includes(token))) {
+      score += 1;
+    }
   }
 
   return score;
 }
 
-function scoreAuthor(author: Author, needle: string): number {
-  const name = normalize(author.name);
-  const description = normalize(author.description);
+function scoreAuthor(author: Author, needle: string, tokens: string[]): number {
+  const name = normalizeText(author.name);
+  const description = normalizeText(author.description);
+  const haystack = `${name} ${description}`;
+
+  if (!tokens.every((token) => haystack.includes(token))) {
+    return 0;
+  }
 
   if (name === needle) {
     return 10;
@@ -73,10 +77,19 @@ function scoreAuthor(author: Author, needle: string): number {
   return 0;
 }
 
-function scoreCollection(collection: Collection, needle: string): number {
-  const title = normalize(collection.title);
-  const channel = normalize(collection.channelTitle);
-  const description = normalize(collection.description);
+function scoreCollection(
+  collection: Collection,
+  needle: string,
+  tokens: string[]
+): number {
+  const title = normalizeText(collection.title);
+  const channel = normalizeText(collection.channelTitle);
+  const description = normalizeText(collection.description);
+  const haystack = `${title} ${channel} ${description}`;
+
+  if (!tokens.every((token) => haystack.includes(token))) {
+    return 0;
+  }
 
   if (title === needle) {
     return 10;
@@ -104,39 +117,45 @@ function scoreCollection(collection: Collection, needle: string): number {
 /**
  * Search videos, authors and collections in one pass.
  *
- * The catalog is static and small enough (hundreds of entries) to scan on every
- * keystroke-free submit, so no index is needed.
+ * The catalog is static and small enough (thousands of entries) to scan on
+ * every keystroke-free submit, so no index is needed.
  */
 export function searchCatalog(query: string): SearchResults {
-  const needle = normalize(query);
+  const needle = normalizeText(query);
+  const tokens = tokenize(query);
 
-  if (needle === "") {
+  if (needle === "" || tokens.length === 0) {
     return { query, videos: [], authors: [], collections: [], total: 0 };
   }
 
   const matchedVideos = videos
-    .map((video) => ({ video, score: scoreVideo(video, needle) }))
+    .map((video) => ({ video, score: scoreVideo(video, needle, tokens) }))
     .filter((entry) => entry.score > 0)
     .sort(
       (a, b) =>
         b.score - a.score ||
         new Date(b.video.publishedAt).getTime() -
-          new Date(a.video.publishedAt).getTime(),
+          new Date(a.video.publishedAt).getTime()
     )
     .slice(0, 60)
     .map((entry) => entry.video);
 
   const matchedAuthors = authors
-    .map((author) => ({ author, score: scoreAuthor(author, needle) }))
+    .map((author) => ({
+      author,
+      score: scoreAuthor(author, needle, tokens),
+    }))
     .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || b.author.videoCount - a.author.videoCount)
+    .sort(
+      (a, b) => b.score - a.score || b.author.videoCount - a.author.videoCount
+    )
     .slice(0, 12)
     .map((entry) => entry.author);
 
   const matchedCollections = collections
     .map((collection) => ({
       collection,
-      score: scoreCollection(collection, needle),
+      score: scoreCollection(collection, needle, tokens),
     }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)

@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
+import { Link } from "react-router";
 
 import { useFilters } from "~/hooks/useFilters";
 import { authorsWithCounts, tagsWithCounts } from "~/lib/catalog";
 import { cn } from "~/lib/cn";
+import { DURATION_OPTIONS } from "~/lib/filters";
 
 const INITIAL_TAG_COUNT = 24;
 
@@ -12,13 +14,13 @@ function chipClass(active: boolean): string {
     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors",
     active
       ? "border-gold-500/60 bg-gold-500/15 text-gold-300"
-      : "border-ink-700 bg-ink-900 text-mist-400 hover:border-ink-600 hover:text-mist-100",
+      : "border-ink-700 bg-ink-900 text-mist-400 hover:border-ink-600 hover:text-mist-100"
   );
 }
 
 /**
- * Facet panel for the Vídeos page: authors and the most used tags.
- * The tag list is collapsed by default because the vocabulary has ~86 values.
+ * Facet panel for the Vídeos page: authors, tags and duration buckets.
+ * The tag list is collapsed by default because the vocabulary has ~90 values.
  */
 export default function VideoFiltersPanel({
   className,
@@ -29,8 +31,10 @@ export default function VideoFiltersPanel({
   const {
     selectedTags,
     selectedChannels,
+    durationBucket,
     toggleTag,
     toggleChannel,
+    toggleDuration,
     clearFilters,
     activeFilterCount,
   } = useFilters();
@@ -42,14 +46,14 @@ export default function VideoFiltersPanel({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-ink-800 bg-ink-900/50 p-4 sm:p-5",
-        className,
+        "border-ink-800 bg-ink-900/50 rounded-2xl border p-4 sm:p-5",
+        className
       )}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-mist-100">
           <SlidersHorizontal
-            className="h-4 w-4 text-gold-400"
+            className="text-gold-400 h-4 w-4"
             aria-hidden="true"
           />
           Filtros
@@ -59,7 +63,7 @@ export default function VideoFiltersPanel({
           <button
             type="button"
             onClick={clearFilters}
-            className="inline-flex items-center gap-1 text-xs font-medium text-mist-400 transition-colors hover:text-gold-300"
+            className="hover:text-gold-300 inline-flex items-center gap-1 text-xs font-medium text-mist-400 transition-colors"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Limpiar ({activeFilterCount})
@@ -68,6 +72,30 @@ export default function VideoFiltersPanel({
       </div>
 
       <div className="mt-4">
+        <h3 className="text-[11px] font-semibold tracking-widest text-mist-600 uppercase">
+          Duración
+        </h3>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {DURATION_OPTIONS.map((option) => {
+            const active = durationBucket === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => {
+                  toggleDuration(option.value);
+                }}
+                aria-pressed={active}
+                className={chipClass(active)}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-5">
         <h3 className="text-[11px] font-semibold tracking-widest text-mist-600 uppercase">
           Autores
         </h3>
@@ -96,9 +124,17 @@ export default function VideoFiltersPanel({
       </div>
 
       <div className="mt-5">
-        <h3 className="text-[11px] font-semibold tracking-widest text-mist-600 uppercase">
-          Etiquetas
-        </h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-[11px] font-semibold tracking-widest text-mist-600 uppercase">
+            Etiquetas
+          </h3>
+          <Link
+            to="/tags"
+            className="text-gold-400 hover:text-gold-300 text-[11px] font-medium transition-colors"
+          >
+            Ver todas las etiquetas
+          </Link>
+        </div>
         <div className="mt-2 flex flex-wrap gap-2">
           {visibleTags.map(({ tag, count }) => {
             const active = selectedTags.includes(tag);
@@ -128,7 +164,7 @@ export default function VideoFiltersPanel({
             onClick={() => {
               setShowAllTags((current) => !current);
             }}
-            className="mt-3 text-xs font-medium text-gold-400 transition-colors hover:text-gold-300"
+            className="text-gold-400 hover:text-gold-300 mt-3 text-xs font-medium transition-colors"
           >
             {showAllTags
               ? "Ver menos etiquetas"

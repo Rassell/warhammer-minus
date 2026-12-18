@@ -7,14 +7,18 @@ A fan-made web application for browsing and filtering Warhammer painting tutoria
 ## Tech Stack
 
 ### Frontend
+
 - **React 19** with **TypeScript** (strict mode)
 - **Vite 8** - Build tool and dev server
 - **Tailwind CSS 4** - Styling (using @tailwindcss/vite plugin)
 - **React Router 7** - Client-side routing
 - **Lucide React** - Icon library
 - **React Helmet Async** - SEO and meta tag management
+- **Vite PWA** - installable app + service worker offline cache
+- **Vitest + React Testing Library** - unit and smoke tests
 
 ### Backend / Data Pipeline
+
 - **Python 3** - Data fetching and filtering scripts
 - **YouTube Data API v3** - Video data source
 - **google-api-python-client** - YouTube API client library
@@ -22,48 +26,66 @@ A fan-made web application for browsing and filtering Warhammer painting tutoria
 - Tagging is manual: tags are produced with a generic AI assistant (`be/TAGGING_PROMPT.md`)
 
 ### Deployment
+
 - **GitHub Pages** - Static hosting
 - **GitHub Actions** - Automated deployment workflow
 
 ## Project Architecture
 
 ### Frontend Architecture
+
 Single-page React application that:
-1. Loads video data from `src/videos.json` and collections from `src/collections.json`
+
+1. Loads video data from `src/videos.json`, collections from `src/collections.json`
+   and the paint index from `src/paints.json`; video descriptions are lazily loaded
+   from `src/descriptions/0.json` … `31.json` (see `src/lib/descriptions.ts`)
 2. Derives **authors** (channels) and **categories** (curated groups of tags) at
    runtime in `src/lib/authors.ts` / `src/lib/categories.ts`; no new backend entities
-3. Provides search (`/search?q=`) plus global facets (categories, tags, authors,
-   sort) owned by `useFilters`
-4. Displays videos, authors, collections and categories through a shared set of
-   card and grid components
-5. Handles routing for the views listed below
+3. Provides search (`/search?q=`) with instant header suggestions plus global facets
+   (categories, tags, authors, duration, sort) owned by `useFilters` and serialized
+   in the URL query string
+4. Stores local-only watch later, watched, history and playback progress in
+   `localStorage` via `useLibrary` (no accounts, nothing sent to a server)
+5. Displays videos, authors, collections, categories, tags and paints through a
+   shared set of card and grid components
+6. Handles routing for the views listed below
 
 ### Routes
-| Route | View |
-| --- | --- |
-| `/` | Home / discovery feed |
-| `/explore` | Explore |
-| `/videos` | Full catalog with filters and sorting |
-| `/video/:videoId` | Player, metadata and related videos |
-| `/authors` | Author directory |
-| `/authors/:authorId` | Author profile with `?tab=videos` / `?tab=colecciones` |
-| `/collections` | Collections index |
-| `/collections/:playlistId` | Playlist-style ordered video list |
-| `/categories` | Category taxonomy |
-| `/categories/:slug` | Videos in a category |
-| `/search?q=` | Grouped search results (authors, collections, videos) |
-| `*` | 404 |
+
+| Route                      | View                                                   |
+| -------------------------- | ------------------------------------------------------ |
+| `/`                        | Home / discovery feed                                  |
+| `/explore`                 | Explore                                                |
+| `/videos`                  | Full catalog with filters and sorting                  |
+| `/video/:videoId`          | Player, metadata and related videos                    |
+| `/authors`                 | Author directory                                       |
+| `/authors/:authorId`       | Author profile with `?tab=videos` / `?tab=colecciones` |
+| `/collections`             | Collections index                                      |
+| `/collections/:playlistId` | Playlist-style ordered video list                      |
+| `/categories`              | Category taxonomy                                      |
+| `/categories/:slug`        | Videos in a category                                   |
+| `/tags`                    | Tag index                                              |
+| `/tags/:tag`               | Videos with a tag                                      |
+| `/paints`                  | Paint index with brand filter                          |
+| `/paints/:slug`            | Videos that mention a paint                            |
+| `/library?tab=`            | Local watch later, history and watched videos          |
+| `/search?q=`               | Grouped search results (authors, collections, videos)  |
+| `*`                        | 404                                                    |
 
 ### Data Pipeline
+
 ```
-Python Scripts (be/) → videos.json + collections.json → React App (src/)
+Python Scripts (be/) → videos.json + collections.json + descriptions/*.json + paints.json → React App (src/)
 ```
 
 1. **Python scripts fetch data** from YouTube Data API
 2. **Process and structure** video metadata
-3. **Output to videos.json** which is copied to both `be/` and `src/`
+3. **Output to videos.json** (without inline descriptions) in `src/`
 4. **Output to collections.json** for the channels that opt into collections
-5. **React app consumes** the JSON data statically
+   (duplicate playlist entries removed, order preserved)
+5. **Output descriptions** into `src/descriptions/0.json` … `31.json` shards
+6. **Output paints.json** via `be/extract_paints.py` from descriptions
+7. **React app consumes** the JSON data statically
 
 ## Directory Structure
 
@@ -73,32 +95,49 @@ warhammer-minus/
 │   ├── components/         # Shell + reusable UI (AppLayout, Header, Sidebar,
 │   │                       #   VideoCard, VideoGrid, AuthorCard, CollectionCard,
 │   │                       #   CategoryFilter, VideoPlayer, VideoMetadata, …)
-│   ├── hooks/              # useFilters (global facets), useSidebar, useSearch
-│   ├── lib/                # catalog, authors, categories, filters, search,
-│   │                       #   formatting, thumbnails and class-name helpers
+│   ├── hooks/              # useFilters (URL-backed global facets), useSidebar,
+│   │                       #   useSearch, useLibrary (localStorage), useDescription
+│   ├── lib/                # catalog, authors, categories, filters, search, paints,
+│   │                       #   descriptions, text normalization, seo, formatting,
+│   │                       #   thumbnails and class-name helpers
 │   ├── routes/             # Home, Explore, Videos, VideoDetail, Authors,
 │   │                       #   AuthorDetail, Collections, CollectionDetail,
-│   │                       #   Categories, CategoryDetail, Search, NotFound
-│   ├── videos.json        # Video data (generated by Python scripts)
-│   ├── collections.json   # Playlist collections (generated by Python scripts)
-│   ├── types.ts           # Shared TypeScript types (Video, Collection)
+│   │                       #   Categories, CategoryDetail, Tags, TagDetail, Paints,
+│   │                       #   PaintDetail, Library, Search, NotFound
+│   ├── descriptions/       # Lazy-loaded description shards (generated)
+│   ├── videos.json        # Video data without descriptions (generated)
+│   ├── collections.json   # Playlist collections (generated)
+│   ├── paints.json        # Paint mentions extracted from descriptions (generated)
+│   ├── test/              # Vitest setup
+│   ├── types.ts           # Shared TypeScript types (Video, Collection, Paint, …)
 │   ├── main.tsx           # React entry point and router
 │   └── app.css            # Global styles
 ├── be/                    # Python backend scripts
 │   ├── update_videos.py          # Unified script: fetch + filter + merge tags
+│   ├── split_descriptions.py     # Move descriptions into lazy-loaded shards
+│   ├── extract_paints.py         # Extract paint mentions -> src/paints.json
+│   ├── paints_vocabulary.json    # Curated Citadel/Warhammer paint vocabulary
+│   ├── report_untagged.py        # Tag coverage report / tagging batch export
 │   ├── exclude_patterns.json     # Title patterns to exclude (global + per-channel)
 │   ├── exclude_ids.json          # Specific video IDs to exclude
 │   ├── channels.json             # Source channels (ID or @handle, per-channel query)
 │   ├── videos.json               # Generated video data (intermediate)
 │   ├── TAGGING_PROMPT.md         # Prompt + vocabulary used to tag videos manually
 │   └── .venv/                    # Python virtual environment
+├── scripts/               # Node build helpers
+│   ├── validate-data.mjs  # Catalog JSON validation (runs before build)
+│   ├── generate-sitemap.mjs # Regenerates public/sitemap.xml
+│   └── prerender.mjs      # Per-route <head>/JSON-LD for SEO after build
 ├── public/                # Static assets
-│   ├── favicon.svg
+│   ├── favicon.svg, favicon-32x32.png, apple-touch-icon.png
+│   ├── pwa-192x192.png, pwa-512x512.png
 │   ├── robots.txt
 │   ├── sitemap.xml
 │   └── 404.html
 ├── .github/workflows/     # CI/CD automation
-│   └── deploy.yml         # GitHub Pages deployment
+│   ├── ci.yml             # Validate/typecheck/lint/format/test/build
+│   ├── deploy.yml         # GitHub Pages deployment
+│   └── update-videos.yml  # Weekly catalog refresh PR (needs YOUTUBE_API_KEY)
 ├── dist/                  # Build output (generated)
 └── [config files]         # Project configuration
 ```
@@ -109,7 +148,7 @@ The project uses the `~/` path alias to reference the `src/` directory:
 
 ```typescript
 // tsconfig.json and vite.config.ts configured with:
-import Component from '~/components/Component'
+import Component from "~/components/Component";
 // resolves to: src/components/Component
 ```
 
@@ -127,17 +166,24 @@ npm run dev
 # Type checking
 npm run typecheck
 
-# Build for production
+# Tests
+npm run test
+
+# Lint / format
+npm run lint
+npm run format
+
+# Validate generated catalog JSON
+npm run validate:data
+
+# Full check (typecheck + lint + tests + build)
+npm run check
+
+# Build for production (validate + sitemap + Vite + prerender + 404 copy)
 npm run build
 
 # Preview production build
 npm run preview
-
-# Lint code (after ESLint setup)
-npm run lint
-
-# Format code (after Prettier setup)
-npm run format
 ```
 
 ### Python Data Pipeline
@@ -190,14 +236,19 @@ python update_videos.py --no-query
 5. Deduplicate across channels
 6. Copy the tags already present in the output file, matched by `videoId`
 7. Back up the previous output to `src/videos.json.bak`
-8. Save to `src/videos.json`10. For channels with `"collections": true`, fetch their playlists and write
-    `src/collections.json`: playlist metadata plus the ordered video IDs that
-    survived the filters (video metadata is never duplicated)
+8. Write descriptions into `src/descriptions/0.json` … `31.json` and save
+   `src/videos.json` without inline descriptions
+9. For channels with `"collections": true`, fetch their playlists and write
+   `src/collections.json`: playlist metadata plus the ordered (deduplicated)
+   video IDs that survived the filters (video metadata is never duplicated)
+
 The script **never generates tags**. A video that is absent from the previous
 `src/videos.json` is reported as **new** in the end-of-run summary, and those new
-videos are the only ones left with `"tags": []`.
+videos are the only ones left with `"tags": []`. Paints are extracted separately
+with `be/extract_paints.py` (`npm run paints:extract`).
 
 **Configuration Files:**
+
 - `channels.json` - Source channels: `id` or `handle`, optional `query`, `enabled` flag,
   and `collections` (opt in to exporting the channel's playlists)
 - `exclude_patterns.json` - Title patterns to filter out (`global` + per-channel `channels` map),
@@ -207,7 +258,8 @@ videos are the only ones left with `"tags": []`.
 
 **CLI flags:** `--channel`, `--channels`, `--list-channels`, `--query`, `--no-query`,
 `--shorts-max-seconds`, `--save-intermediate`, `--output`, `--tags-from`, `--quiet`, `--no-stats`,
-`--collections-output`, `--max-collections-per-channel`, `--list-collections`, `--no-collections`.
+`--collections-output`, `--max-collections-per-channel`, `--list-collections`, `--no-collections`,
+`--descriptions-dir`.
 
 ### Tagging
 
@@ -215,7 +267,9 @@ Tags are assigned **manually** with the help of a generic AI assistant. There is
 tagging code, no tagging API key and no taxonomy file in the repo.
 
 1. Copy the prompt from `be/TAGGING_PROMPT.md` into any AI chat
-2. Paste a batch of videos (`videoId`, `title`, `description`)
+2. Export a ready-to-paste batch with descriptions from the shards:
+   `npm run videos:untagged -- --export 25` (or `python3 be/report_untagged.py`
+   for a coverage report by channel)
 3. Paste the returned JSON back into `src/videos.json`, replacing the `"tags": []`
    array of the matching `videoId`
 4. Re-run `npm run videos:update` when convenient - it keeps your tags by `videoId`
@@ -241,12 +295,14 @@ YOUTUBE_API_KEY=your_api_key_here
 ## Code Standards
 
 ### TypeScript
+
 - **Strict mode enabled** in `tsconfig.json`
 - All types must be explicitly declared (no implicit `any`)
 - Use interfaces for object types
 - Prefer `const` over `let`, avoid `var`
 
 ### Commit Messages
+
 The project follows **Conventional Commits** format (configured in `.vscode/settings.json`):
 
 ```
@@ -258,21 +314,29 @@ chore: update dependencies
 ```
 
 ### React Patterns
+
 - Functional components with hooks and `import type` for type-only imports
 - `AppLayout` owns the persistent chrome (header, collapsible sidebar, mobile tab
-  bar, footer) and wraps every route in `FiltersProvider`
-- Global facets (categories, tags, authors, sort) live in `useFilters`; the
-  selected category chips persist across routes
-- Search is URL-driven (`/search?q=`) through `useSearch`, so results are
-  shareable and the header field stays in sync with the address bar
-- Derived view models (authors, cate; the theme lives in `src/app.css` under
-  `@theme` (there is no `tailwind.config.js`)
+  bar, footer) and wraps every route in `FiltersProvider` and `LibraryProvider`
+  (inside an `ErrorBoundary`)
+- Global facets (categories, tags, authors, duration, sort) live in `useFilters`
+  and are serialized in the URL (`?tags=…&channels=…&categories=…&duration=…&sort=…`);
+  unrelated params like `q` or `tab` are preserved
+- `useLibrary` stores watch later, watched, history and playback progress in
+  `localStorage` (key `warhammer-minus-library-v1`); never add accounts or send
+  this data anywhere
+- Search is URL-driven (`/search?q=`) through `useSearch`, with instant
+  suggestions in `SearchBar` (`/` and Ctrl/⌘+K shortcuts)
+- Derived view models (authors, categories) live in `src/lib`; the theme lives
+  in `src/app.css` under `@theme` (there is no `tailwind.config.js`)
 - Dark-only editorial palette: `ink` backgrounds, `mist` text scale, `gold`
   accent (`bg-ink-950`, `text-mist-400`, `text-gold-400`, …)
 - Use the token utilities instead of raw hex values or `zinc`/`gray` classes
 - Responsive design mobile-first; layouts are checked at 375 / 768 / 1024 / 1440
 - Gradients only for media overlays and the author banner; no decorative shadows
+
 ### Styling
+
 - **Tailwind CSS 4** utility classes
 - No custom CSS unless necessary
 - Responsive design mobile-first
@@ -280,12 +344,18 @@ chore: update dependencies
 
 ## Testing
 
-**Current Status:** No test framework configured
+**Current Status:** Vitest + React Testing Library (jsdom) with route smoke tests.
+Run `npm run test` (or `npm run test:watch` during development).
+
+Covered areas: formatting, filters (URL parsing/matching/duration), search
+normalization, authors/categories derivation, description shard loading, paint
+index, local library persistence, and route smoke tests (Home, Videos, Tags,
+Library, VideoMetadata). Data validation is covered by `npm run validate:data`.
 
 **Future Considerations:**
-- Vitest for unit/component testing
-- React Testing Library for component tests
-- Playwright/Cypress for E2E tests
+
+- Playwright/Cypress for E2E and visual regression tests
+- Lighthouse CI budget checks
 
 ## Deployment
 
@@ -294,9 +364,10 @@ chore: update dependencies
 The site deploys automatically via GitHub Actions (`.github/workflows/deploy.yml`):
 
 1. **Trigger:** Push to `main` branch
-2. **Build:** Runs `npm run build`
-3. **Deploy:** Pushes `dist/` to `gh-pages` branch
-4. **Live:** Available at https://gonzalosorianodesoto.github.io/warhammer-minus/
+2. **Checks:** Type check, lint and tests run before building
+3. **Build:** Runs `npm run build` (validates data, regenerates sitemap, Vite build, pre-renders route `<head>`, copies `404.html`)
+4. **Deploy:** Uploads `dist/` artifact to GitHub Pages
+5. **Live:** Available at https://gonzalosorianodesoto.github.io/warhammer-minus/
 
 ### Manual Deployment
 
@@ -310,10 +381,16 @@ npm run build
 
 ## Known Issues & Limitations
 
-1. **No Server-Side Rendering** - Client-side only, SEO relies on meta tags
-2. **Static Video Data** - Videos must be manually refreshed via Python scripts
-3. **No User Accounts** - No personalization or saved preferences
+1. **No Server-Side Rendering** - Client-side rendered SPA; SEO relies on
+   pre-rendered per-route `<head>` metadata (titles, descriptions, canonical,
+   Open Graph, JSON-LD) generated at build time
+2. **Static Video Data** - Refreshed by the weekly GitHub Action / Python pipeline
+3. **No User Accounts** - Personalization is local-only (`localStorage`); nothing syncs across devices
 4. **API Rate Limits** - YouTube API has daily quota limits
+5. **Description shards** - Video descriptions live in `src/descriptions/` and are
+   not searchable from `/videos` (only title, author and tags are).
+6. **Paint coverage** - Paints are extracted heuristically from descriptions; some
+   videos do not list paints or use names outside the vocabulary.
 
 ## Analytics
 
@@ -327,7 +404,7 @@ When working on this project:
 2. **Follow TypeScript strict mode** - no implicit types
 3. **Use Conventional Commits** for commit messages
 4. **Test changes locally** with `npm run dev` before committing
-5. **Run type checking** with `npm run typecheck` before pushing
+5. **Run `npm run check`** (typecheck + lint + tests + build) before pushing
 6. **Keep components small** and focused
 
 ## AI Assistant Guidelines
@@ -339,7 +416,7 @@ When helping with this project:
 3. **Maintain TypeScript strictness** - Always provide explicit types
 4. **Follow existing patterns** - Look at similar components for style guidance
 5. **Consider mobile** - All changes should work on mobile screens
-6. **Keep the video schema stable** - `src/videos.json` is generated; change the fields in `public_video()` inside `update_videos.py`, not by hand
+6. **Keep the video schema stable** - `src/videos.json` is generated; change the fields in `public_video()` inside `update_videos.py`, not by hand. Descriptions belong in the shards, never inline in `videos.json`.
 7. **Don't commit .env** - It's gitignored for a reason
 8. **Never generate tags in code** - Tags are assigned manually; keep the vocabulary in `TAGGING_PROMPT.md` as the single source of truth
 9. **Use English** - All code, comments, and documentation should be in English for consistency
@@ -352,11 +429,21 @@ When helping with this project:
 # Development
 npm run dev              # Start dev server
 npm run typecheck        # Check TypeScript errors
-npm run build           # Build for production
-npm run preview         # Preview production build
+npm run test             # Run Vitest suite
+npm run lint             # Run ESLint
+npm run format:check     # Check Prettier formatting
+npm run validate:data    # Validate generated catalog JSON
+npm run check            # Typecheck + lint + tests + build
+npm run build            # Build for production (validate + sitemap + prerender)
+npm run preview          # Preview production build
 
 # Data pipeline
 npm run videos:update    # Fetch + filter + keep existing tags (from the repo root)
+npm run paints:extract   # Re-extract paints -> src/paints.json
+npm run descriptions:split # Migrate inline descriptions into shards
+npm run videos:untagged  # Tag coverage report / batch export
+npm run sitemap          # Regenerate public/sitemap.xml
+npm run prerender        # Pre-render route <head>s into dist/ (after vite build)
 
 # Python (from be/ directory)
 python update_videos.py                    # Fetch + keep existing tags + save

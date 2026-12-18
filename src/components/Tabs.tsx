@@ -57,8 +57,8 @@ export default function Tabs({
       role="tablist"
       aria-label={label}
       className={cn(
-        "no-scrollbar flex gap-1 overflow-x-auto border-b border-ink-800",
-        className,
+        "no-scrollbar border-ink-800 flex gap-1 overflow-x-auto border-b",
+        className
       )}
     >
       {items.map((item, index) => {
@@ -98,7 +98,7 @@ export default function Tabs({
               "-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors",
               active
                 ? "border-gold-500 text-mist-100"
-                : "border-transparent text-mist-500 hover:border-ink-600 hover:text-mist-200",
+                : "hover:border-ink-600 border-transparent text-mist-500 hover:text-mist-200"
             )}
           >
             {item.label}
@@ -108,7 +108,7 @@ export default function Tabs({
                   "rounded-full px-1.5 py-0.5 text-[11px] tabular-nums",
                   active
                     ? "bg-gold-500/15 text-gold-300"
-                    : "bg-ink-800 text-mist-500",
+                    : "bg-ink-800 text-mist-500"
                 )}
               >
                 {item.count}

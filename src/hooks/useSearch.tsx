@@ -23,7 +23,7 @@ export function useSearch() {
 
       void navigate(`/search?q=${encodeURIComponent(trimmed)}`);
     },
-    [navigate],
+    [navigate]
   );
 
   return { query, submitSearch };

@@ -13,12 +13,12 @@ export default function AuthorCard({ author }: { author: Author }) {
   return (
     <Link
       to={`/authors/${author.id}`}
-      className="group flex flex-col rounded-2xl border border-ink-700/60 bg-ink-900/60 p-5 transition-colors hover:border-ink-600 hover:bg-ink-900"
+      className="group border-ink-700/60 bg-ink-900/60 hover:border-ink-600 hover:bg-ink-900 flex flex-col rounded-2xl border p-5 transition-colors"
     >
       <div className="flex items-center gap-3">
         <Avatar name={author.name} size="lg" />
         <div className="min-w-0">
-          <h3 className="truncate font-semibold text-mist-100 transition-colors group-hover:text-gold-300">
+          <h3 className="group-hover:text-gold-300 truncate font-semibold text-mist-100 transition-colors">
             {author.name}
           </h3>
           <p className="text-xs text-mist-500">
@@ -47,7 +47,7 @@ export default function AuthorCard({ author }: { author: Author }) {
         </div>
       )}
 
-      <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-gold-400">
+      <span className="text-gold-400 mt-4 inline-flex items-center gap-1 text-sm font-medium">
         Ver autor
         <ArrowRight
           className="h-4 w-4 transition-transform group-hover:translate-x-0.5"

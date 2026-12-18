@@ -39,7 +39,9 @@ export function useSidebar() {
 }
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
-  const [isCollapsed, setCollapsed] = useState<boolean>(readCollapsedPreference);
+  const [isCollapsed, setCollapsed] = useState<boolean>(
+    readCollapsedPreference
+  );
   const [isMobileOpen, setMobileOpen] = useState(false);
 
   const toggleCollapsed = useCallback(() => {

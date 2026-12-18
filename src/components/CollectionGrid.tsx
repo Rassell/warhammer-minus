@@ -16,14 +16,11 @@ export default function CollectionGrid({
     <div
       className={cn(
         "grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-        className,
+        className
       )}
     >
       {collections.map((collection) => (
-        <CollectionCard
-          key={collection.playlistId}
-          collection={collection}
-        />
+        <CollectionCard key={collection.playlistId} collection={collection} />
       ))}
     </div>
   );

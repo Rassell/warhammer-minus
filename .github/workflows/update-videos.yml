@@ -1,0 +1,68 @@
+name: Update catalog
+
+# Weekly refresh of the YouTube catalog. Requires a YOUTUBE_API_KEY repository
+# secret. Opens a pull request with the new/updated data instead of pushing to
+# main directly, so new videos can be reviewed and tagged first.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Python pipeline dependencies
+        run: |
+          python -m venv be/.venv
+          be/.venv/bin/pip install -r be/requirements.txt
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Fetch videos, collections and descriptions
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: npm run videos:update
+
+      - name: Extract paints from descriptions
+        run: python be/extract_paints.py
+
+      - name: Validate generated data
+        run: |
+          node scripts/validate-data.mjs
+
+      - name: Create or update pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'chore: update YouTube catalog'
+          title: 'chore: update YouTube catalog'
+          body: |
+            Automated weekly catalog refresh.
+
+            - New videos are reported by the pipeline without tags; tag them with
+              `be/TAGGING_PROMPT.md` before merging.
+            - `src/descriptions/`, `src/paints.json` and `src/collections.json`
+              are regenerated automatically.
+          branch: catalog-update
+          delete-branch: true
+          add-paths: |
+            src/videos.json
+            src/collections.json
+            src/descriptions
+            src/paints.json

@@ -9,10 +9,7 @@ export default function RelatedVideos({ videos }: { videos: IVideo[] }) {
 
   return (
     <section aria-labelledby="related-heading" className="space-y-3">
-      <h2
-        id="related-heading"
-        className="text-sm font-semibold text-mist-100"
-      >
+      <h2 id="related-heading" className="text-sm font-semibold text-mist-100">
         Vídeos relacionados
       </h2>
 

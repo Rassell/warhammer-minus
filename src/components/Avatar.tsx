@@ -50,19 +50,15 @@ interface AvatarProps {
  * The pipeline does not download channel avatars, so authors are represented by
  * a stable monogram instead of a placeholder image request.
  */
-export default function Avatar({
-  name,
-  size = "md",
-  className,
-}: AvatarProps) {
+export default function Avatar({ name, size = "md", className }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-linear-to-br font-semibold tracking-tight text-ink-950 ring-1 ring-white/10",
+        "text-ink-950 grid shrink-0 place-items-center rounded-full bg-linear-to-br font-semibold tracking-tight ring-1 ring-white/10",
         SIZE_CLASSES[size],
         gradientFor(name),
-        className,
+        className
       )}
     >
       {initials(name)}

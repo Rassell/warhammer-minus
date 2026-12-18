@@ -19,7 +19,7 @@ export default function NotFound() {
         action={
           <Link
             to="/"
-            className="rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-gold-400"
+            className="bg-gold-500 text-ink-950 hover:bg-gold-400 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
           >
             Volver al inicio
           </Link>

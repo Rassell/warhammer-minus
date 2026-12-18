@@ -7,10 +7,10 @@ import Avatar from "./Avatar";
 
 export default function AuthorHeader({ author }: { author: Author }) {
   return (
-    <header className="overflow-hidden rounded-2xl border border-ink-700/60 bg-ink-900">
+    <header className="border-ink-700/60 bg-ink-900 overflow-hidden rounded-2xl border">
       <div
         aria-hidden="true"
-        className="h-28 bg-ink-800 bg-[radial-gradient(120%_120%_at_20%_0%,rgba(214,168,75,0.28),transparent_60%)] sm:h-36"
+        className="bg-ink-800 h-28 bg-[radial-gradient(120%_120%_at_20%_0%,rgba(214,168,75,0.28),transparent_60%)] sm:h-36"
       />
 
       <div className="px-5 pb-6 sm:px-8">
@@ -18,7 +18,7 @@ export default function AuthorHeader({ author }: { author: Author }) {
           <Avatar
             name={author.name}
             size="xl"
-            className="ring-4 ring-ink-900"
+            className="ring-ink-900 ring-4"
           />
 
           <div className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ export default function AuthorHeader({ author }: { author: Author }) {
               href={`https://www.youtube.com/channel/${author.channelId}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-ink-600 px-4 py-2 text-sm font-medium text-mist-300 transition-colors hover:border-gold-500/60 hover:text-gold-300"
+              className="border-ink-600 hover:border-gold-500/60 hover:text-gold-300 inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium text-mist-300 transition-colors"
             >
               Ver canal en YouTube
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -54,7 +54,7 @@ export default function AuthorHeader({ author }: { author: Author }) {
             {author.topTags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-ink-700 px-2.5 py-1 text-xs text-mist-400"
+                className="border-ink-700 rounded-full border px-2.5 py-1 text-xs text-mist-400"
               >
                 #{tag}
               </span>

@@ -12,7 +12,7 @@ function chipClass(active: boolean): string {
     CHIP_BASE,
     active
       ? "border-gold-500/60 bg-gold-500/15 text-gold-300"
-      : "border-ink-700 bg-ink-900 text-mist-300 hover:border-ink-600 hover:text-mist-100",
+      : "border-ink-700 bg-ink-900 text-mist-300 hover:border-ink-600 hover:text-mist-100"
   );
 }
 
@@ -32,7 +32,7 @@ export default function CategoryFilter({ className }: { className?: string }) {
       aria-label="Filtrar por categoría"
       className={cn(
         "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0",
-        className,
+        className
       )}
     >
       <button

@@ -11,6 +11,7 @@ import { useFilters } from "~/hooks/useFilters";
 import { categoriesBySlug, getCategoryVideos } from "~/lib/catalog";
 import { pluralize } from "~/lib/format";
 import { SORT_OPTIONS, sortVideos, type VideoSort } from "~/lib/filters";
+import { canonicalUrl } from "~/lib/seo";
 
 export default function CategoryDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -19,11 +20,11 @@ export default function CategoryDetail() {
 
   const categoryVideos = useMemo(
     () => (category !== undefined ? getCategoryVideos(category) : []),
-    [category],
+    [category]
   );
   const sortedVideos = useMemo(
     () => sortVideos(categoryVideos, sort),
-    [categoryVideos, sort],
+    [categoryVideos, sort]
   );
 
   if (category === undefined) {
@@ -35,7 +36,7 @@ export default function CategoryDetail() {
         action={
           <Link
             to="/categories"
-            className="rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-gold-400"
+            className="bg-gold-500 text-ink-950 hover:bg-gold-400 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
           >
             Ver todas las categorías
           </Link>
@@ -55,6 +56,15 @@ export default function CategoryDetail() {
         />
         <meta property="og:description" content={category.description} />
         <meta property="og:type" content="website" />
+        <link
+          rel="canonical"
+          href={canonicalUrl(`/categories/${category.slug}`)}
+        />
+        <meta
+          property="og:url"
+          content={canonicalUrl(`/categories/${category.slug}`)}
+        />
+        <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <Breadcrumbs
@@ -65,13 +75,13 @@ export default function CategoryDetail() {
         ]}
       />
 
-      <header className="flex flex-col gap-4 rounded-2xl border border-ink-700/60 bg-ink-900 p-5 sm:flex-row sm:items-center sm:p-6">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-ink-800 text-gold-400 ring-1 ring-ink-700 ring-inset">
+      <header className="border-ink-700/60 bg-ink-900 flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:p-6">
+        <span className="bg-ink-800 text-gold-400 ring-ink-700 grid h-14 w-14 shrink-0 place-items-center rounded-xl ring-1 ring-inset">
           <CategoryIcon icon={category.icon} className="h-6 w-6" />
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold tracking-widest text-gold-400 uppercase">
+          <p className="text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
             Categoría
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-mist-100 sm:text-3xl">
@@ -91,7 +101,7 @@ export default function CategoryDetail() {
               setSort(event.target.value as VideoSort);
             }}
             aria-label="Ordenar vídeos"
-            className="rounded-lg border border-ink-600 bg-ink-900 px-2.5 py-2 text-sm text-mist-200 transition-colors hover:border-ink-500 focus:border-gold-500/70 focus:outline-none"
+            className="border-ink-600 bg-ink-900 hover:border-ink-500 focus:border-gold-500/70 rounded-lg border px-2.5 py-2 text-sm text-mist-200 transition-colors focus:outline-none"
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>

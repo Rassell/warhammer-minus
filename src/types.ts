@@ -1,7 +1,11 @@
 export interface Video {
   videoId: string;
   title: string;
-  description: string;
+  /**
+   * Video descriptions are large, so they live in lazy-loaded shards
+   * (`src/descriptions/*.json`) and are fetched only on the detail page.
+   */
+  description?: string;
   publishedAt: string;
   thumbnail: string;
   url: string;
@@ -94,4 +98,28 @@ export interface Category {
   tags: string[];
   /** Number of videos that carry at least one of the category tags */
   videoCount: number;
+}
+
+/**
+ * A paint extracted from the video descriptions by `be/extract_paints.py`.
+ */
+export interface Paint {
+  slug: string;
+  name: string;
+  brand: string;
+  range: string;
+  /** Number of videos in the catalog that mention this paint */
+  count: number;
+}
+
+export interface PaintCatalog {
+  paints: Paint[];
+  /** Inverse index: videoId -> paint slugs mentioned in its description */
+  byVideo: Record<string, string[]>;
+}
+
+/** Local-only viewing progress for a video. */
+export interface VideoProgress {
+  seconds: number;
+  updatedAt: number;
 }

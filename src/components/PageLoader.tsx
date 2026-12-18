@@ -8,7 +8,10 @@ export default function PageLoader() {
       role="status"
       aria-live="polite"
     >
-      <Loader2 className="h-6 w-6 animate-spin text-gold-400" aria-hidden="true" />
+      <Loader2
+        className="text-gold-400 h-6 w-6 animate-spin"
+        aria-hidden="true"
+      />
       <p className="text-sm">Cargando contenido…</p>
     </div>
   );

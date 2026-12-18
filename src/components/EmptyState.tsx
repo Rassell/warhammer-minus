@@ -20,12 +20,12 @@ export default function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-ink-700 bg-ink-900/40 px-6 py-14 text-center",
-        className,
+        "border-ink-700 bg-ink-900/40 flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed px-6 py-14 text-center",
+        className
       )}
     >
       {icon !== undefined && (
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-ink-800 text-mist-500">
+        <span className="bg-ink-800 grid h-12 w-12 place-items-center rounded-full text-mist-500">
           {icon}
         </span>
       )}

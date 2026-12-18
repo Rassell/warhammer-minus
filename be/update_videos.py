@@ -35,6 +35,11 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from dotenv import load_dotenv
 
+try:
+    from split_descriptions import write_descriptions
+except ImportError:  # running from another working directory
+    from be.split_descriptions import write_descriptions
+
 # Load environment variables from .env file
 load_dotenv()
 API_KEY = os.getenv('YOUTUBE_API_KEY', '')
@@ -686,7 +691,15 @@ def link_collections_to_videos(collections: List[Dict[str, Any]], videos: List[D
 
     for collection in collections:
         original_ids = collection.get('videoIds', [])
-        kept_ids = [video_id for video_id in original_ids if video_id in available_ids]
+        # Keep playlist order but drop repeated entries: YouTube playlists can
+        # contain the same video more than once, which would break React keys
+        # and inflate the collection's video count.
+        kept_ids = []
+        seen_ids = set()
+        for video_id in original_ids:
+            if video_id in available_ids and video_id not in seen_ids:
+                seen_ids.add(video_id)
+                kept_ids.append(video_id)
 
         if not kept_ids:
             if not quiet:
@@ -851,12 +864,12 @@ def public_video(video: Dict[str, Any]) -> Dict[str, Any]:
     Project a fetched video onto the exact field set consumed by the frontend.
 
     Keeps the JSON schema stable: fetch-only fields (if any are ever added) and
-    the per-channel bookkeeping never leak into src/videos.json.
+    the per-channel bookkeeping never leak into src/videos.json. Descriptions
+    are written separately as lazy-loaded shards (see split_descriptions.py).
     """
     return {
         'videoId': video['videoId'],
         'title': video.get('title', ''),
-        'description': video.get('description', ''),
         'publishedAt': video.get('publishedAt', ''),
         'thumbnail': video.get('thumbnail', ''),
         'url': video.get('url', ''),
@@ -969,7 +982,8 @@ def run_pipeline(
     short_video_max_seconds: Optional[int] = None,
     collections_enabled: bool = True,
     collections_path: str = '../src/collections.json',
-    max_collections_per_channel: int = 50
+    max_collections_per_channel: int = 50,
+    descriptions_dir: str = '../src/descriptions'
 ) -> List[Dict[str, Any]]:
     """
     Execute the fetch -> filter -> merge tags -> save pipeline.
@@ -1012,7 +1026,9 @@ def run_pipeline(
     # Step 3: Carry over the tags that were assigned manually
     videos, new_videos = apply_saved_tags(videos, tags_from or output_path, quiet=quiet)
 
-    # Step 4: Keep the public schema stable and save
+    # Step 4: Write descriptions as lazy-loaded shards, keep the public schema
+    # stable (without inline descriptions) and save
+    write_descriptions(videos, descriptions_dir, quiet=quiet)
     videos = [public_video(video) for video in videos]
     backup_output(output_path, quiet=quiet)
     save_videos(videos, output_path, 'videos')
@@ -1108,6 +1124,9 @@ Tags are added manually with the prompt in TAGGING_PROMPT.md, never by this scri
                        help='Collections output file (default: ../src/collections.json)')
     parser.add_argument('--max-collections-per-channel', type=int, default=50, metavar='N',
                        help='Keep at most N playlists per channel (default: 50)')
+    parser.add_argument('--descriptions-dir', type=str, default='../src/descriptions',
+                       help='Directory for the lazy-loaded description shards '
+                            '(default: ../src/descriptions)')
     parser.add_argument('--list-collections', action='store_true',
                        help='Resolve channels and print their playlists, then exit')
 
@@ -1144,6 +1163,7 @@ Tags are added manually with the prompt in TAGGING_PROMPT.md, never by this scri
         collections_enabled=not args.no_collections,
         collections_path=args.collections_output,
         max_collections_per_channel=args.max_collections_per_channel,
+        descriptions_dir=args.descriptions_dir,
     )
 
 if __name__ == "__main__":

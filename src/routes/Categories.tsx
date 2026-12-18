@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 
 import CategoryCard from "~/components/CategoryCard";
 import { categories, videos } from "~/lib/catalog";
+import { canonicalUrl } from "~/lib/seo";
 
 export default function Categories() {
   return (
@@ -18,11 +19,14 @@ export default function Categories() {
           content="Explora los tutoriales de pintura por facción y técnica."
         />
         <meta property="og:type" content="website" />
+        <link rel="canonical" href={canonicalUrl("/categories")} />
+        <meta property="og:url" content={canonicalUrl("/categories")} />
+        <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <div className="space-y-8">
         <header>
-          <p className="text-[11px] font-semibold tracking-widest text-gold-400 uppercase">
+          <p className="text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
             Biblioteca
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-mist-100 sm:text-3xl">

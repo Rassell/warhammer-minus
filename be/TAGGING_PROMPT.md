@@ -11,7 +11,9 @@ the JSON, matched by `videoId`.
 
 ## Workflow
 
-1. Pick the videos you want to tag (usually the ones with `"tags": []`).
+1. Pick the videos you want to tag (usually the ones with `"tags": []`). The
+   helper exports batches with descriptions joined from the `src/descriptions/`
+   shards, prioritised by views.
 2. Copy the prompt below into any AI chat.
 3. Paste the video objects you want tagged, in batches of ~25 (the `videoId`,
    `title` and `description` are all the model needs).
@@ -25,11 +27,13 @@ the JSON, matched by `videoId`.
 > The summary tells you which videos are new since the last update. Those are the
 > ones with `"tags": []`; no extra field has to be edited by hand.
 
-To list the videos that still need tags:
+To see coverage and list the videos that still need tags:
 
 ```bash
-cd be
-./.venv/bin/python -c "import json; [print(v['videoId'], '-', v['title']) for v in json.load(open('../src/videos.json')) if not v['tags']]"
+npm run videos:untagged                  # coverage per channel + top untagged by views
+npm run videos:untagged -- --json        # machine-readable stats
+npm run videos:untagged -- --export 25   # ready-to-paste batch with descriptions
+npm run videos:untagged -- --channel Warhammer --export 25
 ```
 
 ---
@@ -65,7 +69,7 @@ You will receive a JSON array of videos, each with `videoId`, `title` and
   - "Dryad Bark" is a paint, not a Sylvaneth video.
   - "Black Legion" and "Black Templar" are also Contrast paint names.
   - "White Scar" is a paint, not White Scars.
-  Only tag the faction if the video is actually about painting that faction.
+    Only tag the faction if the video is actually about painting that faction.
 - Announcements, interviews, product hype, trailers and channel news that
   contain no painting instruction should get only the closest topic tag (or an
   empty array if nothing fits).
@@ -127,19 +131,19 @@ Subject matter:
 
 Add the parent tags whenever you use the specific tag.
 
-| Tag | Also add |
-| --- | --- |
-| `space marines` | `40k` |
-| `ultramarines`, `blood angels`, `dark angels`, `space wolves`, `imperial fists`, `salamanders`, `raven guard`, `black templars`, `white scars`, `iron hands`, `grey knights` | `space marines`, `40k` |
-| `custodes`, `adeptus mechanicus`, `imperial knights`, `votann`, `astra militarum`, `sororitas`, `tyranids`, `necrons`, `tau`, `eldar` | `40k` |
-| `drukhari`, `harlequins` | `eldar`, `40k` |
-| `chaos space marines` | `chaos`, `40k` |
-| `world eaters`, `death guard`, `thousand sons`, `emperor's children`, `red corsairs`, `night lords`, `iron warriors`, `black legion`, `alpha legion`, `word bearers`, `sons of horus` | `chaos space marines`, `chaos`, `40k` |
-| `chaos knights` | `chaos`, `40k` |
-| `orks & orruks` | `40k`, `aos` |
-| `stormcast eternals`, `cities of sigmar`, `sylvaneth`, `seraphon`, `soulblight gravelords`, `skaven`, `lumineth realm-lords`, `daughters of khaine`, `slaves to darkness`, `blades of khorne`, `disciples of tzeentch`, `hedonites of slaanesh`, `maggotkin of nurgle`, `gloomspite gitz`, `flesh-eater courts`, `kharadron overlords`, `nighthaunt`, `idoneth deepkin`, `ogors`, `helsmiths of hashut` | `aos` |
-| `grand cathay` | `old world` |
-| `kill team`, `necromunda`, `horus heresy`, `legions imperialis`, `aeronautica imperialis`, `old world`, `underworlds`, `warcry`, `titanicus`, `blood bowl`, `middle earth` | *(no parent — they are their own system)* |
+| Tag                                                                                                                                                                                                                                                                                                                                                                                                     | Also add                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `space marines`                                                                                                                                                                                                                                                                                                                                                                                         | `40k`                                     |
+| `ultramarines`, `blood angels`, `dark angels`, `space wolves`, `imperial fists`, `salamanders`, `raven guard`, `black templars`, `white scars`, `iron hands`, `grey knights`                                                                                                                                                                                                                            | `space marines`, `40k`                    |
+| `custodes`, `adeptus mechanicus`, `imperial knights`, `votann`, `astra militarum`, `sororitas`, `tyranids`, `necrons`, `tau`, `eldar`                                                                                                                                                                                                                                                                   | `40k`                                     |
+| `drukhari`, `harlequins`                                                                                                                                                                                                                                                                                                                                                                                | `eldar`, `40k`                            |
+| `chaos space marines`                                                                                                                                                                                                                                                                                                                                                                                   | `chaos`, `40k`                            |
+| `world eaters`, `death guard`, `thousand sons`, `emperor's children`, `red corsairs`, `night lords`, `iron warriors`, `black legion`, `alpha legion`, `word bearers`, `sons of horus`                                                                                                                                                                                                                   | `chaos space marines`, `chaos`, `40k`     |
+| `chaos knights`                                                                                                                                                                                                                                                                                                                                                                                         | `chaos`, `40k`                            |
+| `orks & orruks`                                                                                                                                                                                                                                                                                                                                                                                         | `40k`, `aos`                              |
+| `stormcast eternals`, `cities of sigmar`, `sylvaneth`, `seraphon`, `soulblight gravelords`, `skaven`, `lumineth realm-lords`, `daughters of khaine`, `slaves to darkness`, `blades of khorne`, `disciples of tzeentch`, `hedonites of slaanesh`, `maggotkin of nurgle`, `gloomspite gitz`, `flesh-eater courts`, `kharadron overlords`, `nighthaunt`, `idoneth deepkin`, `ogors`, `helsmiths of hashut` | `aos`                                     |
+| `grand cathay`                                                                                                                                                                                                                                                                                                                                                                                          | `old world`                               |
+| `kill team`, `necromunda`, `horus heresy`, `legions imperialis`, `aeronautica imperialis`, `old world`, `underworlds`, `warcry`, `titanicus`, `blood bowl`, `middle earth`                                                                                                                                                                                                                              | _(no parent — they are their own system)_ |
 
 Chaos legions painted for the Horus Heresy era also get `horus heresy` in
 addition to the 40k parents.
@@ -150,7 +154,10 @@ Return ONLY a valid JSON array. No prose, no markdown fences, no comments:
 
 ```json
 [
-  { "videoId": "abc123", "tags": ["salamanders", "space marines", "40k", "beginner"] }
+  {
+    "videoId": "abc123",
+    "tags": ["salamanders", "space marines", "40k", "beginner"]
+  }
 ]
 ```
 
