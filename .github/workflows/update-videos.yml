@@ -48,7 +48,7 @@ jobs:
           node scripts/validate-data.mjs
 
       - name: Create or update pull request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           commit-message: 'chore: update YouTube catalog'
           title: 'chore: update YouTube catalog'
