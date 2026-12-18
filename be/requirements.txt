@@ -1,5 +1,5 @@
 # YouTube Data API client
-google-api-python-client==2.196.0
+google-api-python-client==2.204.1
 
 # Environment variable management
 python-dotenv==1.2.2
