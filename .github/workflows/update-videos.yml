@@ -40,8 +40,14 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: npm run videos:update
 
+      - name: Install Node dependencies
+        run: npm ci
+
       - name: Extract paints from descriptions
         run: python be/extract_paints.py
+
+      - name: Format generated JSON
+        run: npx prettier --write src/collections.json
 
       - name: Validate generated data
         run: |

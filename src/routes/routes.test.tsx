@@ -39,7 +39,9 @@ describe("route smoke tests", () => {
   it("renders the videos page with the URL filter applied", () => {
     renderRoute(<Videos />, "/videos?tags=skin");
     expect(screen.getByRole("heading", { name: "Vídeos" })).toBeInTheDocument();
-    expect(screen.getByText(/de 3653 vídeos/)).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`de ${videos.length} vídeos`))
+    ).toBeInTheDocument();
     expect(screen.getByText("#skin")).toBeInTheDocument();
   });
 
